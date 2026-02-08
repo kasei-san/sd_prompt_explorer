@@ -17,7 +17,7 @@ Stable Diffusion WebUI Forge で生成した画像（約3,236枚）のポジテ�
 
 ## Context
 
-- 対象ディレクトリ: `E:\llm\stable-diffusion-webui-forge\outputs\txt2img-images`（日付別サブフォルダ）
+- 対象ディレクトリ: `.env` の `SD_IMAGE_DIR` で指定（日付別サブフォルダ）
 - PNG枚数: 約3,236枚（14個の日付フォルダに分散）
 - メタデータ: `parameters` キーに `{ポジティブプロンプト}\nNegative prompt: {ネガティブ}\n{設定}` の形式で格納
 - 空白正規化すると約1,598個のユニークプロンプト（最大16画像/プロンプト）
@@ -28,7 +28,7 @@ Stable Diffusion WebUI Forge で生成した画像（約3,236枚）のポジテ�
 ## ファイル構成
 
 ```
-C:\Users\かせいさん\work\01\
+sd_prompt_explorer/
 ├── collect.py          # ① データ収集スクリプト
 ├── collect.bat         # ① 収集用バッチ
 ├── app.py              # ② Flask Webアプリ
@@ -52,7 +52,7 @@ C:\Users\かせいさん\work\01\
 
 ### 処理フロー
 1. 既存の `data/prompts.json` を削除（完全クリア＆再生成）
-2. `E:\llm\...\txt2img-images` を再帰スキャン → `*.png` を収集
+2. `SD_IMAGE_DIR` を再帰スキャン → `*.png` を収集
 3. 各PNGのメタデータ `parameters` を読み取り、分割:
    - ポジティブプロンプト（`Negative prompt:` の手前）
    - ネガティブプロンプト（`Negative prompt:` 〜 設定行の手前）
@@ -65,7 +65,7 @@ C:\Users\かせいさん\work\01\
 {
   "version": 1,
   "generated_at": "2026-02-08T...",
-  "base_dir": "E:\\llm\\...\\txt2img-images",
+  "base_dir": "<SD_IMAGE_DIR の値>",
   "total_files": 3236,
   "total_prompts": 1598,
   "prompts": [

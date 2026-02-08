@@ -28,7 +28,13 @@ pip install -r requirements.txt
 collect.bat
 ```
 
-`E:\llm\stable-diffusion-webui-forge\outputs\txt2img-images` 配下の PNG 画像をスキャンし、プロンプトメタデータを `data/prompts.json` に出力する。再実行すると前回のデータを削除して完全に再生成する。
+`.env` の `SD_IMAGE_DIR` で指定したディレクトリ配下の PNG 画像をスキャンし、プロンプトメタデータを `data/prompts.json` に出力する。再実行すると前回のデータを削除して完全に再生成する。
+
+初回は `.env.example` をコピーして `.env` を作成し、画像ディレクトリのパスを設定する:
+
+```
+copy .env.example .env
+```
 
 ### 2. Webアプリ起動
 

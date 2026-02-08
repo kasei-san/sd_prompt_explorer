@@ -11,9 +11,21 @@ from pathlib import Path
 
 from PIL import Image
 
-BASE_DIR = Path(r"E:\llm\stable-diffusion-webui-forge\outputs\txt2img-images")
 OUTPUT_DIR = Path(__file__).parent / "data"
 OUTPUT_FILE = OUTPUT_DIR / "prompts.json"
+
+
+def load_env():
+    """プロジェクトルートの .env ファイルから環境変数を読み込む"""
+    env_path = Path(__file__).parent / ".env"
+    if not env_path.exists():
+        return
+    with open(env_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, value = line.partition("=")
+                os.environ.setdefault(key.strip(), value.strip())
 
 
 def normalize_whitespace(text: str) -> str:
@@ -99,6 +111,14 @@ def make_id(normalized_prompt: str) -> str:
 
 
 def collect():
+    load_env()
+    sd_image_dir = os.environ.get("SD_IMAGE_DIR", "")
+    if not sd_image_dir:
+        print("ERROR: SD_IMAGE_DIR is not set.")
+        print("Create a .env file with: SD_IMAGE_DIR=<path to txt2img-images>")
+        sys.exit(1)
+
+    BASE_DIR = Path(sd_image_dir)
     if not BASE_DIR.exists():
         print(f"ERROR: Base directory not found: {BASE_DIR}")
         sys.exit(1)
