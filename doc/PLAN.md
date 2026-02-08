@@ -87,7 +87,7 @@ C:\Users\かせいさん\work\01\
 
 ---
 
-## Part 2: Webアプリ（Flask, ポート4649）
+## Part 2: Webアプリ（Flask, ポート4643）
 
 ### バックエンド（app.py）
 

@@ -36,7 +36,7 @@ collect.bat
 serve.bat
 ```
 
-ブラウザで http://localhost:4649 を開く。
+ブラウザで http://localhost:4643 を開く。
 
 ### 画面の使い方
 
