@@ -328,12 +328,17 @@ main {
   cursor: default;
 }
 
-.modal-tag-excluded {
+.modal-tag.modal-tag-excluded {
   background: var(--accent-not);
   color: #fff;
   cursor: pointer;
   border-radius: 3px;
   padding: 1px 3px;
+}
+
+.modal-tag.modal-tag-excluded:hover {
+  background: var(--accent-not);
+  color: #fff;
 }
 
 .modal-tag-disabled {
