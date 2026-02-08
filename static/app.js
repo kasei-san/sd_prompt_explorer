@@ -8,6 +8,7 @@
   let masterPrompts = [];  // 全タグの完全リスト（検索用）
   let selectedIds = new Set();
   let excludedIds = new Set();
+  let currentModalPath = null;  // モーダルで表示中の画像パス
   // prompt id -> detail data (with files)
   let detailCache = {};
 
@@ -67,6 +68,57 @@
     const data = await res.json();
     detailCache[id] = data;
     return data;
+  }
+
+  // --- URL state sync ---
+
+  function updateURL() {
+    const params = new URLSearchParams();
+    if (selectedIds.size > 0) params.set("and", [...selectedIds].join(","));
+    if (excludedIds.size > 0) params.set("not", [...excludedIds].join(","));
+    if (currentModalPath) params.set("img", currentModalPath);
+    const hash = params.toString();
+    history.replaceState(null, "", hash ? `#${hash}` : location.pathname + location.search);
+  }
+
+  async function restoreFromURL() {
+    const hash = location.hash.slice(1);
+    if (!hash) return;
+    const params = new URLSearchParams(hash);
+
+    const andIds = params.get("and");
+    if (andIds) {
+      for (const id of andIds.split(",")) {
+        const entry = masterPrompts.find((p) => p.id === id);
+        if (entry) {
+          selectedIds.add(id);
+          if (!allPrompts.find((p) => p.id === id)) allPrompts.push(entry);
+        }
+      }
+    }
+
+    const notIds = params.get("not");
+    if (notIds) {
+      for (const id of notIds.split(",")) {
+        const entry = masterPrompts.find((p) => p.id === id);
+        if (entry) {
+          excludedIds.add(id);
+          if (!allPrompts.find((p) => p.id === id)) allPrompts.push(entry);
+        }
+      }
+    }
+
+    if (selectedIds.size === 0 && excludedIds.size === 0) return;
+
+    renderPromptList(allPrompts);
+    await renderGallery();
+
+    const imgPath = params.get("img");
+    if (imgPath && selectedIds.size > 0) {
+      const detail = await fetchPromptDetail([...selectedIds][0]);
+      const file = detail.files.find((f) => f.path === imgPath);
+      if (file) openModal(detail, file);
+    }
   }
 
   // --- Render ---
@@ -138,6 +190,7 @@
     }
     renderPromptList(allPrompts);
     renderGallery();
+    updateURL();
   }
 
   function toggleExclude(id) {
@@ -149,6 +202,7 @@
     }
     renderPromptList(allPrompts);
     renderGallery();
+    updateURL();
   }
 
   async function renderGallery() {
@@ -288,6 +342,8 @@
     modalSettings.textContent = file.settings || "(none)";
     modalPath.textContent = file.path;
     modal.hidden = false;
+    currentModalPath = file.path;
+    updateURL();
   }
 
   async function addTagById(entry) {
@@ -327,6 +383,8 @@
   function closeModal() {
     modal.hidden = true;
     modalImage.src = "";
+    currentModalPath = null;
+    updateURL();
   }
 
   modal.querySelector(".modal-backdrop").addEventListener("click", closeModal);
@@ -356,5 +414,5 @@
     renderPromptList(allPrompts);
   }
 
-  loadPrompts("");
+  loadPrompts("").then(() => restoreFromURL());
 })();
