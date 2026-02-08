@@ -292,6 +292,18 @@ main {
   overflow-y: auto;
 }
 
+.modal-tag {
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 1px 3px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.modal-tag:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
 .modal-details code {
   font-size: 12px;
   color: var(--text-secondary);

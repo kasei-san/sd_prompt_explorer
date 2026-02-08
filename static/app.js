@@ -23,6 +23,34 @@
   const modalSettings = document.getElementById("modal-settings");
   const modalPath = document.getElementById("modal-path");
 
+  // --- Tag utils (mirrors collect.py logic) ---
+
+  function splitPromptTags(text) {
+    const tags = [];
+    let current = [];
+    let depth = 0;
+    for (const ch of text) {
+      if (ch === "(") { depth++; current.push(ch); }
+      else if (ch === ")") { depth = Math.max(0, depth - 1); current.push(ch); }
+      else if ((ch === "," || ch === "\n") && depth === 0) {
+        const tag = current.join("").trim();
+        if (tag) tags.push(tag);
+        current = [];
+      } else { current.push(ch); }
+    }
+    const last = current.join("").trim();
+    if (last) tags.push(last);
+    return tags;
+  }
+
+  function stripWeight(text) {
+    return text.replace(/:\s*\d+\.?\d*/g, "");
+  }
+
+  function normalizeTag(text) {
+    return stripWeight(text).replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
   // --- API ---
 
   async function fetchPrompts(query) {
@@ -160,13 +188,42 @@
 
   function openModal(detail, file) {
     modalImage.src = `/api/image/${encodeURIComponent(file.path)}`;
-    modalPositive.textContent = file.full_prompt || detail.prompt;
+
+    // ポジティブプロンプトをクリッカブルなタグとして表示
+    modalPositive.innerHTML = "";
+    const fullPrompt = file.full_prompt || detail.prompt;
+    const tags = splitPromptTags(fullPrompt);
+    tags.forEach((tag, i) => {
+      const span = document.createElement("span");
+      span.className = "modal-tag";
+      span.textContent = tag;
+      span.title = "Click to add to search";
+      span.addEventListener("click", () => addTagToSearch(tag));
+      modalPositive.appendChild(span);
+      if (i < tags.length - 1) {
+        modalPositive.appendChild(document.createTextNode(", "));
+      }
+    });
+
     modalNegative.textContent = file.negative_prompt || "(none)";
     modalSettings.textContent = file.settings || "(none)";
-    // フルパスを構築
-    const baseDirRaw = detail.files === file ? "" : "";
     modalPath.textContent = file.path;
     modal.hidden = false;
+  }
+
+  async function addTagToSearch(rawTag) {
+    const normalized = normalizeTag(rawTag);
+    // allPrompts から一致するタグを探す
+    const match = allPrompts.find(
+      (p) => p.prompt.replace(/\s+/g, " ").trim().toLowerCase() === normalized
+    );
+    if (!match) return;
+    if (selectedIds.has(match.id)) return; // 既に選択済み
+
+    selectedIds.add(match.id);
+    updateSelectionUI();
+    closeModal();
+    await renderGallery();
   }
 
   function closeModal() {
