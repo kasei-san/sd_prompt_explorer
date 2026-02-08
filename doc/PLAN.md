@@ -35,6 +35,9 @@ C:\Users\かせいさん\work\01\
 ├── serve.bat           # ② Webアプリ起動用バッチ
 ├── requirements.txt    # pip依存 (flask, pillow)
 ├── install.bat         # 依存インストール用バッチ
+├── doc/
+│   ├── PLAN.md         # 実装計画（本ファイル）
+│   └── README.md       # 使い方ガイド
 ├── data/
 │   └── prompts.json    # collect.pyの出力（毎回完全再生成）
 └── static/
