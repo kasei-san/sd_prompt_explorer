@@ -26,7 +26,7 @@ def strip_weight(text: str) -> str:
 
     例: "(game cg:1.3)" → "(game cg)", "masterpiece:1.2" → "masterpiece"
     """
-    return re.sub(r":\d+\.?\d*", "", text)
+    return re.sub(r":\s*\d+\.?\d*", "", text)
 
 
 def split_prompt_tags(text: str) -> list[str]:
