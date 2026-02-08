@@ -33,7 +33,7 @@ collect.bat
 ### 2. Webアプリ起動
 
 ```bat
-serve.bat
+server.bat
 ```
 
 ブラウザで http://localhost:4643 を開く。
@@ -56,7 +56,7 @@ serve.bat
 ├── collect.py          # データ収集スクリプト
 ├── collect.bat         # 収集用バッチ
 ├── app.py              # Flask Webアプリ
-├── serve.bat           # Webアプリ起動用バッチ
+├── server.bat           # Webアプリ起動用バッチ
 ├── requirements.txt    # pip依存
 ├── install.bat         # 依存インストール用バッチ
 ├── doc/

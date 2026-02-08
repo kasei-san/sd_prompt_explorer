@@ -10,7 +10,7 @@ Stable Diffusion WebUI Forge で生成した画像（約3,236枚）のポジテ�
 - [x] `collect.py` + `collect.bat` を実装 → 実行して `data/prompts.json` 生成
 - [x] `app.py` を実装（APIルート + 画像配信）
 - [x] `static/index.html` + `style.css` + `app.js` を実装
-- [x] `serve.bat` を作成
+- [x] `server.bat` を作成
 - [ ] エンドツーエンド動作確認
 
 ---
@@ -32,7 +32,7 @@ C:\Users\かせいさん\work\01\
 ├── collect.py          # ① データ収集スクリプト
 ├── collect.bat         # ① 収集用バッチ
 ├── app.py              # ② Flask Webアプリ
-├── serve.bat           # ② Webアプリ起動用バッチ
+├── server.bat          # ② Webアプリ起動用バッチ
 ├── requirements.txt    # pip依存 (flask, pillow)
 ├── install.bat         # 依存インストール用バッチ
 ├── doc/
