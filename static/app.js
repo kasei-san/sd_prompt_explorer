@@ -71,7 +71,11 @@
 
   function renderPromptList(prompts) {
     promptItems.innerHTML = "";
-    for (const p of prompts) {
+    // 選択済みを先頭に、残りは元の順序（件数降順）のまま
+    const selected = prompts.filter((p) => selectedIds.has(p.id));
+    const unselected = prompts.filter((p) => !selectedIds.has(p.id));
+    const sorted = [...selected, ...unselected];
+    for (const p of sorted) {
       const div = document.createElement("div");
       div.className = "prompt-item" + (selectedIds.has(p.id) ? " selected" : "");
       div.dataset.id = p.id;
@@ -112,17 +116,8 @@
     } else {
       selectedIds.add(id);
     }
-    updateSelectionUI();
+    renderPromptList(allPrompts);
     renderGallery();
-  }
-
-  function updateSelectionUI() {
-    document.querySelectorAll(".prompt-item").forEach((el) => {
-      const id = el.dataset.id;
-      const isSelected = selectedIds.has(id);
-      el.classList.toggle("selected", isSelected);
-      el.querySelector("input[type=checkbox]").checked = isSelected;
-    });
   }
 
   async function renderGallery() {
@@ -221,7 +216,7 @@
     if (selectedIds.has(match.id)) return; // 既に選択済み
 
     selectedIds.add(match.id);
-    updateSelectionUI();
+    renderPromptList(allPrompts);
     closeModal();
     await renderGallery();
   }
