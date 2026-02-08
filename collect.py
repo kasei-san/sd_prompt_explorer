@@ -22,9 +22,9 @@ def normalize_whitespace(text: str) -> str:
 
 
 def split_prompt_tags(text: str) -> list[str]:
-    """カンマ区切りでプロンプトをタグに分割する。
+    """カンマまたは改行区切りでプロンプトをタグに分割する。
 
-    括弧 () 内のカンマでは分割しない。
+    括弧 () 内のカンマ・改行では分割しない。
     例: "1girl, (masterpiece:1.2), (best quality, high res)"
     → ["1girl", "(masterpiece:1.2)", "(best quality, high res)"]
     """
@@ -39,7 +39,7 @@ def split_prompt_tags(text: str) -> list[str]:
         elif char == ")":
             depth = max(0, depth - 1)
             current.append(char)
-        elif char == "," and depth == 0:
+        elif (char == "," or char == "\n") and depth == 0:
             tag = "".join(current).strip()
             if tag:
                 tags.append(tag)
