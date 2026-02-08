@@ -142,6 +142,7 @@ def collect():
             continue
 
         rel_path = png_path.relative_to(BASE_DIR).as_posix()
+        mtime = png_path.stat().st_mtime
         tags = split_prompt_tags(positive)
 
         for tag in tags:
@@ -158,6 +159,7 @@ def collect():
 
             groups[normalized]["files"].append({
                 "path": rel_path,
+                "mtime": mtime,
                 "negative_prompt": negative,
                 "settings": settings,
                 "full_prompt": positive,
@@ -176,7 +178,7 @@ def collect():
         })
 
     output = {
-        "version": 2,
+        "version": 3,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "base_dir": str(BASE_DIR),
         "total_files": total_files,

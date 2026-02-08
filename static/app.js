@@ -9,6 +9,7 @@
   let selectedIds = new Set();
   let excludedIds = new Set();
   let currentModalPath = null;  // モーダルで表示中の画像パス
+  let currentSort = "default";  // "default" | "newest" | "oldest"
   // prompt id -> detail data (with files)
   let detailCache = {};
 
@@ -271,7 +272,15 @@
       return;
     }
 
-    for (const [path, file] of fileMap) {
+    // ソート
+    let sortedFiles = [...fileMap.values()];
+    if (currentSort === "newest") {
+      sortedFiles.sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
+    } else if (currentSort === "oldest") {
+      sortedFiles.sort((a, b) => (a.mtime || 0) - (b.mtime || 0));
+    }
+
+    for (const file of sortedFiles) {
       const div = document.createElement("div");
       div.className = "gallery-item";
 
@@ -408,6 +417,17 @@
   });
   copyNegativeBtn.addEventListener("click", () => {
     copyToClipboard(modalNegative.textContent, copyNegativeBtn);
+  });
+
+  // --- Sort ---
+
+  document.querySelectorAll(".sort-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentSort = btn.dataset.sort;
+      document.querySelectorAll(".sort-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderGallery();
+    });
   });
 
   // --- Search (debounce) ---

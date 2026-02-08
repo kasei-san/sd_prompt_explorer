@@ -167,6 +167,9 @@ main {
 }
 
 .gallery-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 4px 0 10px;
   font-size: 13px;
   color: var(--text-secondary);
@@ -175,6 +178,33 @@ main {
 .gallery-header .hit-count {
   color: var(--accent);
   font-weight: 700;
+}
+
+.sort-controls {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.sort-btn {
+  font-size: 12px;
+  padding: 3px 10px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sort-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.sort-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
 }
 
 .gallery-grid {
