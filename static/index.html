@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SD Prompt Explorer</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>SD Prompt Explorer</h1>
+    <div class="header-controls">
+      <input type="text" id="search" placeholder="Search prompts..." autocomplete="off">
+      <span id="stats" class="stats"></span>
+    </div>
+  </header>
+
+  <main>
+    <aside id="prompt-list" class="prompt-list">
+      <div id="prompt-items"></div>
+    </aside>
+    <section id="gallery" class="gallery">
+      <div id="gallery-grid" class="gallery-grid">
+        <p class="placeholder">Select a prompt to view images</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close">&times;</button>
+      <div class="modal-body">
+        <div class="modal-image-container">
+          <img id="modal-image" src="" alt="">
+        </div>
+        <div class="modal-details">
+          <h3>Positive Prompt</h3>
+          <pre id="modal-positive"></pre>
+          <h3>Negative Prompt</h3>
+          <pre id="modal-negative"></pre>
+          <h3>Settings</h3>
+          <pre id="modal-settings"></pre>
+          <h3>File Path</h3>
+          <code id="modal-path"></code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

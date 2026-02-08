@@ -7,10 +7,10 @@ Stable Diffusion WebUI Forge で生成した画像（約3,236枚）のポジテ�
 ## 進捗状況
 
 - [x] `requirements.txt` + `install.bat` を作成
-- [ ] `collect.py` + `collect.bat` を実装 → 実行して `data/prompts.json` 生成
-- [ ] `app.py` を実装（APIルート + 画像配信）
-- [ ] `static/index.html` + `style.css` + `app.js` を実装
-- [ ] `serve.bat` を作成
+- [x] `collect.py` + `collect.bat` を実装 → 実行して `data/prompts.json` 生成
+- [x] `app.py` を実装（APIルート + 画像配信）
+- [x] `static/index.html` + `style.css` + `app.js` を実装
+- [x] `serve.bat` を作成
 - [ ] エンドツーエンド動作確認
 
 ---
