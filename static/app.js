@@ -4,7 +4,8 @@
   "use strict";
 
   // State
-  let allPrompts = [];
+  let allPrompts = [];     // フィルタ後の表示用リスト
+  let masterPrompts = [];  // 全タグの完全リスト（検索用）
   let selectedIds = new Set();
   // prompt id -> detail data (with files)
   let detailCache = {};
@@ -208,12 +209,17 @@
 
   async function addTagToSearch(rawTag) {
     const normalized = normalizeTag(rawTag);
-    // allPrompts から一致するタグを探す
-    const match = allPrompts.find(
+    // masterPrompts（全タグリスト）から一致するタグを探す
+    const match = masterPrompts.find(
       (p) => p.prompt.replace(/\s+/g, " ").trim().toLowerCase() === normalized
     );
     if (!match) return;
     if (selectedIds.has(match.id)) return; // 既に選択済み
+
+    // フィルタ中の場合、allPromptsに無ければ追加して表示に反映
+    if (!allPrompts.find((p) => p.id === match.id)) {
+      allPrompts.push(match);
+    }
 
     selectedIds.add(match.id);
     renderPromptList(allPrompts);
@@ -248,6 +254,7 @@
   async function loadPrompts(query) {
     const data = await fetchPrompts(query || "");
     allPrompts = data.prompts;
+    if (!query) masterPrompts = data.prompts;
     statsEl.textContent = `${data.filtered_count} tags / ${data.total_files} files`;
     renderPromptList(allPrompts);
   }
