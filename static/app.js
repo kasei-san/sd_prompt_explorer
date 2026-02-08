@@ -103,28 +103,50 @@
       return;
     }
 
-    // Fetch details for all selected prompts in parallel
+    // Fetch details for all selected tags in parallel
     const details = await Promise.all(
       [...selectedIds].map((id) => fetchPromptDetail(id))
     );
 
+    // AND検索: 全選択タグに共通する画像のみ表示
+    // 各タグの画像パスのSetを作り、積集合を求める
+    const pathSets = details.map(
+      (d) => new Set(d.files.map((f) => f.path))
+    );
+    const commonPaths = pathSets.reduce((acc, s) => {
+      return new Set([...acc].filter((p) => s.has(p)));
+    });
+
+    // 最初のタグの files から共通パスのエントリを取得（メタデータ参照用）
+    const fileMap = new Map();
     for (const detail of details) {
       for (const file of detail.files) {
-        const div = document.createElement("div");
-        div.className = "gallery-item";
-
-        const img = document.createElement("img");
-        img.loading = "lazy";
-        img.src = `/api/image/${encodeURIComponent(file.path)}`;
-        img.alt = detail.prompt.slice(0, 100);
-
-        div.appendChild(img);
-        div.addEventListener("click", () => {
-          openModal(detail, file);
-        });
-
-        galleryGrid.appendChild(div);
+        if (commonPaths.has(file.path) && !fileMap.has(file.path)) {
+          fileMap.set(file.path, file);
+        }
       }
+    }
+
+    if (fileMap.size === 0 && selectedIds.size > 1) {
+      galleryGrid.innerHTML = '<p class="placeholder">No images match all selected tags</p>';
+      return;
+    }
+
+    for (const [path, file] of fileMap) {
+      const div = document.createElement("div");
+      div.className = "gallery-item";
+
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.src = `/api/image/${encodeURIComponent(file.path)}`;
+      img.alt = (file.full_prompt || "").slice(0, 100);
+
+      div.appendChild(img);
+      div.addEventListener("click", () => {
+        openModal(details[0], file);
+      });
+
+      galleryGrid.appendChild(div);
     }
   }
 
