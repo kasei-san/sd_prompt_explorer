@@ -25,6 +25,8 @@
   const modalNegative = document.getElementById("modal-negative");
   const modalSettings = document.getElementById("modal-settings");
   const modalPath = document.getElementById("modal-path");
+  const copyPositiveBtn = document.getElementById("copy-positive");
+  const copyNegativeBtn = document.getElementById("copy-negative");
 
   // --- Tag utils (mirrors collect.py logic) ---
 
@@ -391,6 +393,21 @@
   modal.querySelector(".modal-close").addEventListener("click", closeModal);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeModal();
+  });
+
+  function copyToClipboard(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    });
+  }
+
+  copyPositiveBtn.addEventListener("click", () => {
+    copyToClipboard(modalPositive.textContent, copyPositiveBtn);
+  });
+  copyNegativeBtn.addEventListener("click", () => {
+    copyToClipboard(modalNegative.textContent, copyNegativeBtn);
   });
 
   // --- Search (debounce) ---
