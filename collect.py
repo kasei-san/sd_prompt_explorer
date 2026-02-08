@@ -21,6 +21,14 @@ def normalize_whitespace(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def strip_weight(text: str) -> str:
+    """タグから強度値を除去する。
+
+    例: "(game cg:1.3)" → "(game cg)", "masterpiece:1.2" → "masterpiece"
+    """
+    return re.sub(r":\d+\.?\d*", "", text)
+
+
 def split_prompt_tags(text: str) -> list[str]:
     """カンマまたは改行区切りでプロンプトをタグに分割する。
 
@@ -137,13 +145,14 @@ def collect():
         tags = split_prompt_tags(positive)
 
         for tag in tags:
-            normalized = normalize_whitespace(tag)
+            stripped = strip_weight(tag)
+            normalized = normalize_whitespace(stripped)
             if not normalized:
                 continue
 
             if normalized not in groups:
                 groups[normalized] = {
-                    "tag": tag.strip(),
+                    "tag": stripped.strip(),
                     "files": [],
                 }
 
