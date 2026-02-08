@@ -148,6 +148,17 @@ main {
   padding: 12px;
 }
 
+.gallery-header {
+  padding: 4px 0 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.gallery-header .hit-count {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

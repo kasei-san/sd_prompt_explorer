@@ -13,6 +13,8 @@
   const searchInput = document.getElementById("search");
   const statsEl = document.getElementById("stats");
   const promptItems = document.getElementById("prompt-items");
+  const galleryHeader = document.getElementById("gallery-header");
+  const galleryStats = document.getElementById("gallery-stats");
   const galleryGrid = document.getElementById("gallery-grid");
   const modal = document.getElementById("modal");
   const modalImage = document.getElementById("modal-image");
@@ -99,6 +101,7 @@
     galleryGrid.innerHTML = "";
 
     if (selectedIds.size === 0) {
+      galleryHeader.hidden = true;
       galleryGrid.innerHTML = '<p class="placeholder">Select a prompt to view images</p>';
       return;
     }
@@ -126,6 +129,9 @@
         }
       }
     }
+
+    galleryStats.innerHTML = `<span class="hit-count">${fileMap.size}</span> images matched`;
+    galleryHeader.hidden = false;
 
     if (fileMap.size === 0 && selectedIds.size > 1) {
       galleryGrid.innerHTML = '<p class="placeholder">No images match all selected tags</p>';
