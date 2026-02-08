@@ -182,6 +182,13 @@
 
   // --- Modal ---
 
+  function resolveTag(rawTag) {
+    const normalized = normalizeTag(rawTag);
+    return masterPrompts.find(
+      (p) => normalizeTag(p.prompt) === normalized
+    ) || null;
+  }
+
   function openModal(detail, file) {
     modalImage.src = `/api/image/${encodeURIComponent(file.path)}`;
 
@@ -190,11 +197,21 @@
     const fullPrompt = file.full_prompt || detail.prompt;
     const tags = splitPromptTags(fullPrompt);
     tags.forEach((tag, i) => {
+      const entry = resolveTag(tag);
       const span = document.createElement("span");
-      span.className = "modal-tag";
-      span.textContent = tag;
-      span.title = "Click to add to search";
-      span.addEventListener("click", () => addTagToSearch(tag));
+      if (entry && !selectedIds.has(entry.id)) {
+        span.className = "modal-tag";
+        span.textContent = tag;
+        span.title = "Click to add to search";
+        span.addEventListener("click", () => addTagById(entry));
+      } else if (entry && selectedIds.has(entry.id)) {
+        span.className = "modal-tag modal-tag-active";
+        span.textContent = tag;
+        span.title = "Already selected";
+      } else {
+        span.className = "modal-tag modal-tag-disabled";
+        span.textContent = tag;
+      }
       modalPositive.appendChild(span);
       if (i < tags.length - 1) {
         modalPositive.appendChild(document.createTextNode(", "));
@@ -207,21 +224,15 @@
     modal.hidden = false;
   }
 
-  async function addTagToSearch(rawTag) {
-    const normalized = normalizeTag(rawTag);
-    // masterPrompts（全タグリスト）から一致するタグを探す
-    const match = masterPrompts.find(
-      (p) => p.prompt.replace(/\s+/g, " ").trim().toLowerCase() === normalized
-    );
-    if (!match) return;
-    if (selectedIds.has(match.id)) return; // 既に選択済み
+  async function addTagById(entry) {
+    if (selectedIds.has(entry.id)) return;
 
     // フィルタ中の場合、allPromptsに無ければ追加して表示に反映
-    if (!allPrompts.find((p) => p.id === match.id)) {
-      allPrompts.push(match);
+    if (!allPrompts.find((p) => p.id === entry.id)) {
+      allPrompts.push(entry);
     }
 
-    selectedIds.add(match.id);
+    selectedIds.add(entry.id);
     renderPromptList(allPrompts);
     closeModal();
     await renderGallery();

@@ -304,6 +304,22 @@ main {
   color: #fff;
 }
 
+.modal-tag-active {
+  background: var(--accent);
+  color: #fff;
+  cursor: default;
+}
+
+.modal-tag-disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.modal-tag-disabled:hover {
+  background: none;
+  color: var(--text-secondary);
+}
+
 .modal-details code {
   font-size: 12px;
   color: var(--text-secondary);
