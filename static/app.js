@@ -7,6 +7,7 @@
   let allPrompts = [];     // フィルタ後の表示用リスト
   let masterPrompts = [];  // 全タグの完全リスト（検索用）
   let selectedIds = new Set();
+  let excludedIds = new Set();
   // prompt id -> detail data (with files)
   let detailCache = {};
 
@@ -72,21 +73,37 @@
 
   function renderPromptList(prompts) {
     promptItems.innerHTML = "";
-    // 選択済みを先頭に、残りは元の順序（件数降順）のまま
-    const selected = prompts.filter((p) => selectedIds.has(p.id));
-    const unselected = prompts.filter((p) => !selectedIds.has(p.id));
-    const sorted = [...selected, ...unselected];
+    // AND選択 → NOT選択 → 未選択の順にソート
+    const andSelected = prompts.filter((p) => selectedIds.has(p.id));
+    const notSelected = prompts.filter((p) => excludedIds.has(p.id));
+    const unselected = prompts.filter((p) => !selectedIds.has(p.id) && !excludedIds.has(p.id));
+    const sorted = [...andSelected, ...notSelected, ...unselected];
     for (const p of sorted) {
+      const isAnd = selectedIds.has(p.id);
+      const isNot = excludedIds.has(p.id);
+
       const div = document.createElement("div");
-      div.className = "prompt-item" + (selectedIds.has(p.id) ? " selected" : "");
+      div.className = "prompt-item" + (isAnd ? " selected" : "") + (isNot ? " excluded" : "");
       div.dataset.id = p.id;
 
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = selectedIds.has(p.id);
-      checkbox.addEventListener("change", (e) => {
+      const cbAnd = document.createElement("input");
+      cbAnd.type = "checkbox";
+      cbAnd.className = "cb-and";
+      cbAnd.checked = isAnd;
+      cbAnd.title = "AND search";
+      cbAnd.addEventListener("change", (e) => {
         e.stopPropagation();
         toggleSelect(p.id);
+      });
+
+      const cbNot = document.createElement("input");
+      cbNot.type = "checkbox";
+      cbNot.className = "cb-not";
+      cbNot.checked = isNot;
+      cbNot.title = "NOT search";
+      cbNot.addEventListener("change", (e) => {
+        e.stopPropagation();
+        toggleExclude(p.id);
       });
 
       const text = document.createElement("span");
@@ -98,12 +115,13 @@
       count.className = "prompt-count";
       count.textContent = p.count;
 
-      div.appendChild(checkbox);
+      div.appendChild(cbAnd);
+      div.appendChild(cbNot);
       div.appendChild(text);
       div.appendChild(count);
 
       div.addEventListener("click", (e) => {
-        if (e.target === checkbox) return;
+        if (e.target === cbAnd || e.target === cbNot) return;
         toggleSelect(p.id);
       });
 
@@ -116,6 +134,18 @@
       selectedIds.delete(id);
     } else {
       selectedIds.add(id);
+      excludedIds.delete(id);
+    }
+    renderPromptList(allPrompts);
+    renderGallery();
+  }
+
+  function toggleExclude(id) {
+    if (excludedIds.has(id)) {
+      excludedIds.delete(id);
+    } else {
+      excludedIds.add(id);
+      selectedIds.delete(id);
     }
     renderPromptList(allPrompts);
     renderGallery();
@@ -124,19 +154,24 @@
   async function renderGallery() {
     galleryGrid.innerHTML = "";
 
-    if (selectedIds.size === 0) {
+    if (selectedIds.size === 0 && excludedIds.size === 0) {
       galleryHeader.hidden = true;
       galleryGrid.innerHTML = '<p class="placeholder">Select a prompt to view images</p>';
       return;
     }
 
-    // Fetch details for all selected tags in parallel
+    if (selectedIds.size === 0 && excludedIds.size > 0) {
+      galleryHeader.hidden = true;
+      galleryGrid.innerHTML = '<p class="placeholder">Select an AND tag to view images (NOT filters only exclude)</p>';
+      return;
+    }
+
+    // Fetch details for all AND selected tags in parallel
     const details = await Promise.all(
       [...selectedIds].map((id) => fetchPromptDetail(id))
     );
 
     // AND検索: 全選択タグに共通する画像のみ表示
-    // 各タグの画像パスのSetを作り、積集合を求める
     const pathSets = details.map(
       (d) => new Set(d.files.map((f) => f.path))
     );
@@ -144,11 +179,29 @@
       return new Set([...acc].filter((p) => s.has(p)));
     });
 
+    // NOT検索: excludedIds の画像パスを集約して除外
+    let excludePaths = new Set();
+    if (excludedIds.size > 0) {
+      const excludeDetails = await Promise.all(
+        [...excludedIds].map((id) => fetchPromptDetail(id))
+      );
+      for (const d of excludeDetails) {
+        for (const f of d.files) {
+          excludePaths.add(f.path);
+        }
+      }
+    }
+
+    // commonPaths から excludePaths を除去
+    const filteredPaths = new Set(
+      [...commonPaths].filter((p) => !excludePaths.has(p))
+    );
+
     // 最初のタグの files から共通パスのエントリを取得（メタデータ参照用）
     const fileMap = new Map();
     for (const detail of details) {
       for (const file of detail.files) {
-        if (commonPaths.has(file.path) && !fileMap.has(file.path)) {
+        if (filteredPaths.has(file.path) && !fileMap.has(file.path)) {
           fileMap.set(file.path, file);
         }
       }
@@ -157,7 +210,7 @@
     galleryStats.innerHTML = `<span class="hit-count">${fileMap.size}</span> images matched`;
     galleryHeader.hidden = false;
 
-    if (fileMap.size === 0 && selectedIds.size > 1) {
+    if (fileMap.size === 0 && selectedIds.size > 0) {
       galleryGrid.innerHTML = '<p class="placeholder">No images match all selected tags</p>';
       return;
     }
@@ -199,18 +252,31 @@
     tags.forEach((tag, i) => {
       const entry = resolveTag(tag);
       const span = document.createElement("span");
-      if (entry && !selectedIds.has(entry.id)) {
-        span.className = "modal-tag";
-        span.textContent = tag;
-        span.title = "Click to add to search";
-        span.addEventListener("click", () => addTagById(entry));
-      } else if (entry && selectedIds.has(entry.id)) {
-        span.className = "modal-tag modal-tag-active";
-        span.textContent = tag;
-        span.title = "Already selected";
-      } else {
+      if (!entry) {
         span.className = "modal-tag modal-tag-disabled";
         span.textContent = tag;
+      } else if (selectedIds.has(entry.id)) {
+        span.className = "modal-tag modal-tag-active";
+        span.textContent = tag;
+        span.title = "AND selected — right-click to switch to NOT";
+        span.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          excludeTagById(entry);
+        });
+      } else if (excludedIds.has(entry.id)) {
+        span.className = "modal-tag modal-tag-excluded";
+        span.textContent = tag;
+        span.title = "NOT selected — click to remove";
+        span.addEventListener("click", () => removeExcludeTagById(entry));
+      } else {
+        span.className = "modal-tag";
+        span.textContent = tag;
+        span.title = "Click to AND search / Right-click to NOT search";
+        span.addEventListener("click", () => addTagById(entry));
+        span.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          excludeTagById(entry);
+        });
       }
       modalPositive.appendChild(span);
       if (i < tags.length - 1) {
@@ -233,6 +299,26 @@
     }
 
     selectedIds.add(entry.id);
+    excludedIds.delete(entry.id);
+    renderPromptList(allPrompts);
+    closeModal();
+    await renderGallery();
+  }
+
+  async function excludeTagById(entry) {
+    if (!allPrompts.find((p) => p.id === entry.id)) {
+      allPrompts.push(entry);
+    }
+
+    excludedIds.add(entry.id);
+    selectedIds.delete(entry.id);
+    renderPromptList(allPrompts);
+    closeModal();
+    await renderGallery();
+  }
+
+  async function removeExcludeTagById(entry) {
+    excludedIds.delete(entry.id);
     renderPromptList(allPrompts);
     closeModal();
     await renderGallery();

@@ -18,6 +18,7 @@
   --border: #2a2a2a;
   --scrollbar-bg: #141414;
   --scrollbar-thumb: #333333;
+  --accent-not: #4a90d9;
 }
 
 body {
@@ -113,10 +114,23 @@ main {
   padding-left: 11px;
 }
 
+.prompt-item.excluded {
+  background: var(--bg-tertiary);
+  border-left: 3px solid var(--accent-not);
+  padding-left: 11px;
+}
+
 .prompt-item input[type="checkbox"] {
   margin-top: 3px;
   flex-shrink: 0;
+}
+
+.prompt-item .cb-and {
   accent-color: var(--accent);
+}
+
+.prompt-item .cb-not {
+  accent-color: var(--accent-not);
 }
 
 .prompt-item .prompt-text {
@@ -139,6 +153,10 @@ main {
   padding: 2px 7px;
   border-radius: 10px;
   margin-top: 2px;
+}
+
+.prompt-item.excluded .prompt-count {
+  background: var(--accent-not);
 }
 
 /* Gallery (right panel) */
@@ -308,6 +326,14 @@ main {
   background: var(--accent);
   color: #fff;
   cursor: default;
+}
+
+.modal-tag-excluded {
+  background: var(--accent-not);
+  color: #fff;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 1px 3px;
 }
 
 .modal-tag-disabled {
