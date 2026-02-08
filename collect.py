@@ -21,6 +21,39 @@ def normalize_whitespace(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def split_prompt_tags(text: str) -> list[str]:
+    """カンマ区切りでプロンプトをタグに分割する。
+
+    括弧 () 内のカンマでは分割しない。
+    例: "1girl, (masterpiece:1.2), (best quality, high res)"
+    → ["1girl", "(masterpiece:1.2)", "(best quality, high res)"]
+    """
+    tags = []
+    current = []
+    depth = 0
+
+    for char in text:
+        if char == "(":
+            depth += 1
+            current.append(char)
+        elif char == ")":
+            depth = max(0, depth - 1)
+            current.append(char)
+        elif char == "," and depth == 0:
+            tag = "".join(current).strip()
+            if tag:
+                tags.append(tag)
+            current = []
+        else:
+            current.append(char)
+
+    tag = "".join(current).strip()
+    if tag:
+        tags.append(tag)
+
+    return tags
+
+
 def parse_parameters(params: str) -> tuple[str, str, str]:
     """parameters テキストをポジティブ / ネガティブ / 設定に分割する。
 
@@ -73,8 +106,8 @@ def collect():
     total_files = len(png_files)
     print(f"Found {total_files} PNG files in {BASE_DIR}")
 
-    # プロンプトごとにグルーピング
-    # key: normalized prompt -> { "prompt": 生テキスト, "files": [...] }
+    # タグごとにグルーピング
+    # key: normalized tag -> { "tag": 生テキスト, "files": [...] }
     groups: dict[str, dict] = {}
     skipped = 0
 
@@ -100,35 +133,41 @@ def collect():
             skipped += 1
             continue
 
-        normalized = normalize_whitespace(positive)
         rel_path = png_path.relative_to(BASE_DIR).as_posix()
+        tags = split_prompt_tags(positive)
 
-        if normalized not in groups:
-            groups[normalized] = {
-                "prompt": positive,
-                "files": [],
-            }
+        for tag in tags:
+            normalized = normalize_whitespace(tag)
+            if not normalized:
+                continue
 
-        groups[normalized]["files"].append({
-            "path": rel_path,
-            "negative_prompt": negative,
-            "settings": settings,
-        })
+            if normalized not in groups:
+                groups[normalized] = {
+                    "tag": tag.strip(),
+                    "files": [],
+                }
+
+            groups[normalized]["files"].append({
+                "path": rel_path,
+                "negative_prompt": negative,
+                "settings": settings,
+                "full_prompt": positive,
+            })
 
     # ヒット数降順ソート → 出力構築
-    sorted_prompts = sorted(groups.items(), key=lambda x: len(x[1]["files"]), reverse=True)
+    sorted_tags = sorted(groups.items(), key=lambda x: len(x[1]["files"]), reverse=True)
 
     prompts_list = []
-    for normalized, data in sorted_prompts:
+    for normalized, data in sorted_tags:
         prompts_list.append({
             "id": make_id(normalized),
-            "prompt": data["prompt"],
+            "prompt": data["tag"],
             "prompt_normalized": normalized,
             "files": data["files"],
         })
 
     output = {
-        "version": 1,
+        "version": 2,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "base_dir": str(BASE_DIR),
         "total_files": total_files,
@@ -143,11 +182,11 @@ def collect():
     print(f"=== Collection Complete ===")
     print(f"  Total PNG files: {total_files}")
     print(f"  Skipped (no metadata/prompt): {skipped}")
-    print(f"  Unique prompts: {len(prompts_list)}")
+    print(f"  Unique tags: {len(prompts_list)}")
     print(f"  Output: {OUTPUT_FILE}")
     if prompts_list:
         top = prompts_list[0]
-        print(f"  Most used prompt ({len(top['files'])} images): {top['prompt'][:80]}...")
+        print(f"  Most used tag ({len(top['files'])} images): {top['prompt']}")
 
 
 if __name__ == "__main__":

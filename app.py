@@ -96,6 +96,6 @@ if __name__ == "__main__":
     print("Loading data...")
     get_data()
     data = get_data()
-    print(f"  {data['total_prompts']} prompts, {data['total_files']} files")
+    print(f"  {data['total_prompts']} tags, {data['total_files']} files")
     print(f"Starting server at http://localhost:4643")
     app.run(host="127.0.0.1", port=4643, debug=False)

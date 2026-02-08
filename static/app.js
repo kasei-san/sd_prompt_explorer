@@ -132,7 +132,7 @@
 
   function openModal(detail, file) {
     modalImage.src = `/api/image/${encodeURIComponent(file.path)}`;
-    modalPositive.textContent = detail.prompt;
+    modalPositive.textContent = file.full_prompt || detail.prompt;
     modalNegative.textContent = file.negative_prompt || "(none)";
     modalSettings.textContent = file.settings || "(none)";
     // フルパスを構築
@@ -168,7 +168,7 @@
   async function loadPrompts(query) {
     const data = await fetchPrompts(query || "");
     allPrompts = data.prompts;
-    statsEl.textContent = `${data.filtered_count} prompts / ${data.total_files} files`;
+    statsEl.textContent = `${data.filtered_count} tags / ${data.total_files} files`;
     renderPromptList(allPrompts);
   }
 
