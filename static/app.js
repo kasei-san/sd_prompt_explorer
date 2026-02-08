@@ -116,8 +116,8 @@
       count.textContent = p.count;
 
       div.appendChild(cbAnd);
-      div.appendChild(cbNot);
       div.appendChild(text);
+      div.appendChild(cbNot);
       div.appendChild(count);
 
       div.addEventListener("click", (e) => {
