@@ -128,10 +128,16 @@
 
   function renderPromptList(prompts) {
     promptItems.innerHTML = "";
+    // 検索フィルタに含まれていない選択中タグを masterPrompts から補完
+    const promptIds = new Set(prompts.map((p) => p.id));
+    const missingSelected = masterPrompts.filter(
+      (p) => !promptIds.has(p.id) && (selectedIds.has(p.id) || excludedIds.has(p.id))
+    );
+    const merged = [...prompts, ...missingSelected];
     // AND選択 → NOT選択 → 未選択の順にソート
-    const andSelected = prompts.filter((p) => selectedIds.has(p.id));
-    const notSelected = prompts.filter((p) => excludedIds.has(p.id));
-    const unselected = prompts.filter((p) => !selectedIds.has(p.id) && !excludedIds.has(p.id));
+    const andSelected = merged.filter((p) => selectedIds.has(p.id));
+    const notSelected = merged.filter((p) => excludedIds.has(p.id));
+    const unselected = merged.filter((p) => !selectedIds.has(p.id) && !excludedIds.has(p.id));
     const sorted = [...andSelected, ...notSelected, ...unselected];
     for (const p of sorted) {
       const isAnd = selectedIds.has(p.id);
