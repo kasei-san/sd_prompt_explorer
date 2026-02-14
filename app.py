@@ -1,7 +1,8 @@
 """app.py - SD Prompt Explorer Web アプリケーション"""
 
 import json
-import os
+import socket
+import webbrowser
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, request, send_file, send_from_directory
@@ -92,10 +93,34 @@ def api_image(image_path):
     return send_file(full_path, mimetype="image/png")
 
 
+def find_available_port(start_port, max_attempts=10):
+    """start_port から順に空きポートを探す。"""
+    for i in range(max_attempts):
+        port = start_port + i
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                s.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                continue
+    return None
+
+
 if __name__ == "__main__":
     print("Loading data...")
     get_data()
     data = get_data()
     print(f"  {data['total_prompts']} tags, {data['total_files']} files")
-    print(f"Starting server at http://localhost:4643")
-    app.run(host="127.0.0.1", port=4643, debug=False)
+
+    DEFAULT_PORT = 4643
+    port = find_available_port(DEFAULT_PORT)
+    if port is None:
+        print(f"Error: ports {DEFAULT_PORT}-{DEFAULT_PORT + 9} are all in use.")
+        exit(1)
+    if port != DEFAULT_PORT:
+        print(f"Port {DEFAULT_PORT} is in use, using port {port} instead.")
+
+    url = f"http://localhost:{port}"
+    print(f"Starting server at {url}")
+    webbrowser.open(url)
+    app.run(host="127.0.0.1", port=port, debug=False)
