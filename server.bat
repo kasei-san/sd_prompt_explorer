@@ -1,4 +1,4 @@
 @echo off
 echo Starting SD Prompt Explorer...
-python app.py
+py -3.10 app.py
 pause
